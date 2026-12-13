@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Entity Resolution — Amazon ML Challenge 2026</title>
+  <meta name="description" content="Large-scale business entity resolution pipeline processing 1,732,544 test entities with ~78% Macro F0.5 using Python, DuckDB, LightGBM, Polars, and dual T4 GPU workflows.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Business Entity Resolution Home">
+        <span class="brand-mark" aria-hidden="true">ER</span>
+        <span class="brand-text">Entity Resolution ’26</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary sections">
+        <a href="#progression">Progression</a>
+        <a href="#breakthroughs">Diagnostics</a>
+        <a href="#waterfall">Waterfall</a>
+        <a href="#threshold-lab">Threshold Lab</a>
+        <a href="#features">Signals</a>
+        <a class="nav-repo" href="https://github.com/husain-saifee/business-entity-resolution-amazon-ml-challenge-2026" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="top" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="context-line">Amazon ML Challenge 2026 · Multi-Source Record Linkage</p>
+          <h1>Resolving 1.73 million business entities across noisy global registries</h1>
+          <p class="lead">
+            An end-to-end blocking, cross-script alias mining, and pairwise LightGBM ranking pipeline
+            that lifted Macro F<sub>0.5</sub> from <strong>0.0857</strong> to <strong>0.7805 train / 0.7729 held-out (~78%)</strong>
+            while scoring 11.26 million candidate pairs across France, India, and the US.
+          </p>
+          <div class="tech-pills" aria-label="Core technologies">
+            <span>Python</span>
+            <span>DuckDB SQL</span>
+            <span>LightGBM</span>
+            <span>Polars</span>
+            <span>Dual NVIDIA Tesla T4 GPUs</span>
+            <span>Google Colab</span>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/husain-saifee/business-entity-resolution-amazon-ml-challenge-2026" target="_blank" rel="noopener noreferrer">
+              View Source on GitHub
+            </a>
+            <a class="btn btn-secondary" href="#threshold-lab">
+              <span>Try F<sub>0.5</sub> Threshold Simulator</span>
+            </a>
+          </div>
+        </div>
+
+        <aside class="ledger-card" aria-label="Cross-script resolution telemetry">
+          <div class="ledger-header">
+            <span class="ledger-title">Verified Telemetry &amp; Cross-Script Match</span>
+            <span class="status-badge">Validator Exit 0</span>
+          </div>
+
+          <div class="match-example">
+            <div class="entity-row">
+              <span class="source-tag">Source 1</span>
+              <div class="entity-detail">
+                <strong>Black Investments</strong>
+                <small>Canonical: <code>black investments</code></small>
+              </div>
+            </div>
+            <div class="match-bridge" aria-hidden="true">
+              <span>132,348 Mined Alias Rules</span>
+            </div>
+            <div class="entity-row">
+              <span class="source-tag source-alt">Source 2/3</span>
+              <div class="entity-detail">
+                <strong lang="hi">ब्लैक इन्वेस्टमेंट्स प्राइवेट लिमिटेड</strong>
+                <small>Resolved via alias dictionary + 22 pairwise signals</small>
+              </div>
+            </div>
+          </div>
+
+          <dl class="kpi-grid">
+            <div class="kpi-cell">
+              <dt>Macro F<sub>0.5</sub> (Train / Held-out)</dt>
+              <dd class="mono highlight-teal">0.7805 / 0.7729</dd>
+            </div>
+            <div class="kpi-cell">
+              <dt>Test Entities Processed</dt>
+              <dd class="mono">1,732,544</dd>
+            </div>
+            <div class="kpi-cell">
+              <dt>Test Pairs Scored</dt>
+              <dd class="mono">11,261,869</dd>
+            </div>
+            <div class="kpi-cell">
+              <dt>Validated Non-Empty Matches</dt>
+              <dd class="mono highlight-amber">1,314,172</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section id="progression" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Pipeline Evolution: v1 Baseline to v4 Production</h2>
+            <p>
+              Measured on a leak-free 50,000-entity Source 1 validation split (<code>hash(entity_id) % 44 = 0</code>,
+              47,147 non-singletons and 2,853 singletons). Select an iteration to inspect its architecture and gains.
+            </p>
+          </div>
+        </div>
+
+        <div class="progression-shell">
+          <div class="stage-controls">
+            <div class="stage-tabs" role="tablist" aria-label="Pipeline iterations">
+              <button type="button" class="stage-tab" role="tab" aria-selected="false" id="tab-v1" data-stage="v1">
+                <span class="tab-ver">v1</span>
+                <span class="tab-name">Day 1 Baseline</span>
+                <span class="tab-score mono">0.0857 F<sub>0.5</sub></span>
+              </button>
+              <button type="button" class="stage-tab" role="tab" aria-selected="false" id="tab-v1a" data-stage="v1a">
+                <span class="tab-ver">v1.5</span>
+                <span class="tab-name">Alias + Phonetic</span>
+                <span class="tab-score mono">0.0902 F<sub>0.5</sub></span>
+              </button>
+              <button type="button" class="stage-tab" role="tab" aria-selected="false" id="tab-v2" data-stage="v2">
+                <span class="tab-ver">v2</span>
+                <span class="tab-name">Pure DuckDB SQL</span>
+                <span class="tab-score mono">0.5140 F<sub>0.5</sub></span>
+              </button>
+              <button type="button" class="stage-tab" role="tab" aria-selected="false" id="tab-v3" data-stage="v3">
+                <span class="tab-ver">v3</span>
+                <span class="tab-name">Postal-Free + LGBM</span>
+                <span class="tab-score mono">0.7249 Held-out</span>
+              </button>
+              <button type="button" class="stage-tab active" role="tab" aria-selected="true" id="tab-v4" data-stage="v4">
+                <span class="tab-ver">v4</span>
+                <span class="tab-name">Production Waterfall</span>
+                <span class="tab-score mono">0.7805 / 0.7729</span>
+              </button>
+            </div>
+
+            <div class="stage-detail" id="stage-panel" role="tabpanel" aria-labelledby="tab-v4" aria-live="polite">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Blocking Recall vs. Macro F<sub>0.5</sub></h3>
+              <div class="chart-legend" aria-hidden="true">
+                <span class="legend-item"><i class="swatch swatch-teal"></i>Macro F<sub>0.5</sub></span>
+                <span class="legend-item"><i class="swatch swatch-amber"></i>Blocking Recall</span>
+              </div>
+            </div>
+            <div id="progression-chart" class="chart-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="breakthroughs" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Diagnostic Error Analysis &amp; Engineering Fixes</h2>
+            <p>
+              Instead of blindly stacking heavier models, auditing 100,729 missed validation pairs revealed three root causes that drove the jump to 78%.
+            </p>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-wide">
+            <div class="bento-head">
+              <h3>Audit of 100,729 Missed True Pairs</h3>
+              <span class="pill-metric mono">pipeline.duckdb</span>
+            </div>
+            <p>
+              Almost every failed match shared missing postal evidence or non-Latin scripts—proving that 5–6 digit numbers extracted by regex were mostly street/house numbers rather than ZIP codes.
+            </p>
+            <div class="audit-bars">
+              <div class="audit-row">
+                <div class="audit-meta">
+                  <span>Missing postal code in S1 or S2/3</span>
+                  <strong class="mono">97,952 (97.2%)</strong>
+                </div>
+                <div class="bar-track"><div class="bar-fill amber" style="width: 97.2%"></div></div>
+              </div>
+              <div class="audit-row">
+                <div class="audit-meta">
+                  <span>Shared exact first normalized word</span>
+                  <strong class="mono">67,992 (67.5%)</strong>
+                </div>
+                <div class="bar-track"><div class="bar-fill teal" style="width: 67.5%"></div></div>
+              </div>
+              <div class="audit-row">
+                <div class="audit-meta">
+                  <span>Collapsed to empty after Latin-only stripping</span>
+                  <strong class="mono">4,857 (4.8%)</strong>
+                </div>
+                <div class="bar-track"><div class="bar-fill slate" style="width: 4.8%"></div></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-head">
+              <h3>Ground-Truth Alias Mining</h3>
+              <span class="pill-metric mono">132,348 Rules</span>
+            </div>
+            <p>
+              Mined native-to-English mappings from non-validation training co-occurrences appearing at least 3 times with &ge;70% confidence in 74s—resolving Malayalam, Devanagari, and Tamil entities without translation APIs.
+            </p>
+            <div class="mini-code">
+              <code>conf &gt;= 0.70 AND count &gt;= 3</code>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-head">
+              <h3>TSV Quote Sanitization Fix</h3>
+              <span class="pill-metric mono">1,732,544 Rows</span>
+            </div>
+            <p>
+              DuckDB’s default <code>COPY</code> emitted literal <code>""</code> for empty strings, causing <code>validate_submission.py</code> to report 0 singletons. Enforcing <code>QUOTE '', NULLSTR ''</code> restored clean exports:
+            </p>
+            <ul class="stat-list mono">
+              <li><span>matching_results.tsv</span><span>1,314,172 matched · 418,372 empty</span></li>
+              <li><span>candidate_pairs.tsv</span><span>1,665,568 non-empty · 66,976 empty</span></li>
+            </ul>
+          </article>
+
+          <article class="bento-card bento-wide">
+            <div class="bento-head">
+              <h3>Large-Scale Compute &amp; Streaming Inference</h3>
+              <span class="pill-metric mono">1,664s Test Phase</span>
+            </div>
+            <p>
+              Processed <strong>9,505,800 indexed test candidates</strong> in DuckDB (<code>8 GB</code> spill limit, 4 threads) and scored <strong>11,261,869 candidate pairs</strong> in 23 streaming chunks (500,000 pairs/chunk, ~31s/chunk), integrating Polars data workflows and dual NVIDIA Tesla T4 GPU compute across the challenge development cycle.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="waterfall" class="section">
+      <div class="container">
+        <div class="section-head section-head-split">
+          <div>
+            <h2>Country-Partitioned 4-Key Blocking Waterfall</h2>
+            <p>
+              Global joins ran out of memory on India’s 36.4M+ exact-name matches. Partitioning per country and only running K3/K4 fallbacks for entities with &lt;10 candidates finished all 1.73M test entities in 434s.
+            </p>
+          </div>
+          <div class="country-switcher" role="group" aria-label="Filter country metrics">
+            <button type="button" class="filter-btn active" data-country="all">All Countries</button>
+            <button type="button" class="filter-btn" data-country="France">France</button>
+            <button type="button" class="filter-btn" data-country="India">India</button>
+            <button type="button" class="filter-btn" data-country="US">US</button>
+          </div>
+        </div>
+
+        <div class="waterfall-layout" id="waterfall-output" aria-live="polite">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <section id="threshold-lab" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Interactive Entity-Level F<sub>0.5</sub> Decision Simulator</h2>
+            <p>
+              Because Macro F<sub>0.5</sub> penalizes false positives 4&times; more than missed matches, raw LightGBM probabilities pass through a grid-searched 3-threshold filter. Adjust sliders or load a preset to see the decision rule in action.
+            </p>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <div class="lab-controls">
+            <div class="preset-row" role="group" aria-label="Load threshold scenario">
+              <button type="button" class="preset-btn active" data-preset="optimal">v4 Optimal (0.45 / 0.45 / 0.70)</button>
+              <button type="button" class="preset-btn" data-preset="v3">v3 Tuned (0.65 / 0.55 / 0.80)</button>
+              <button type="button" class="preset-btn" data-preset="strict">High-Precision Singleton Check</button>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="slider-eth">Empty (Singleton) Threshold <code>eth</code></label>
+                <span class="mono" id="val-eth">0.45</span>
+              </div>
+              <input id="slider-eth" type="range" min="0.20" max="0.90" step="0.05" value="0.45">
+              <p class="slider-hint">If <code>max(prob) &lt; eth</code>, predict empty (no matches).</p>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="slider-mth">Minimum Match Threshold <code>mth</code></label>
+                <span class="mono" id="val-mth">0.45</span>
+              </div>
+              <input id="slider-mth" type="range" min="0.20" max="0.90" step="0.05" value="0.45">
+              <p class="slider-hint">Hard probability floor for any individual candidate.</p>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="slider-rth">Relative Top-Candidate Ratio <code>rel</code></label>
+                <span class="mono" id="val-rth">0.70</span>
+              </div>
+              <input id="slider-rth" type="range" min="0.40" max="0.95" step="0.05" value="0.70">
+              <p class="slider-hint">Candidate must satisfy <code>prob &ge; max(mth, max_prob * rel)</code>.</p>
+            </div>
+          </div>
+
+          <div class="lab-results" id="lab-scenarios" aria-live="polite">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head section-head-split">
+          <div>
+            <h2>22 Engineered Pairwise Signals &amp; Feature Importance</h2>
+            <p>
+              Every candidate pair feeds 22 vectorized blocking, string, address, and registry-source features into LightGBM (<code>n_estimators=300</code>, <code>num_leaves=63</code>, <code>lr=0.05</code>).
+            </p>
+          </div>
+          <div class="search-wrap">
+            <label for="feature-search" class="visually-hidden">Search 22 features</label>
+            <input id="feature-search" type="search" placeholder="Filter signals (e.g. jaccard, ad, bp)..." autocomplete="off">
+          </div>
+        </div>
+
+        <div class="features-layout">
+          <div class="feature-catalog">
+            <div class="category-pills" role="group" aria-label="Filter features by group">
+              <button type="button" class="cat-btn active" data-cat="all">All (22)</button>
+              <button type="button" class="cat-btn" data-cat="blocking">Blocking (5)</button>
+              <button type="button" class="cat-btn" data-cat="name">Name (10)</button>
+              <button type="button" class="cat-btn" data-cat="address">Address (5)</button>
+              <button type="button" class="cat-btn" data-cat="source">Source (2)</button>
+            </div>
+            <div class="feature-table-wrap">
+              <table class="feature-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Signal</th>
+                    <th scope="col">Group</th>
+                    <th scope="col">Definition</th>
+                  </tr>
+                </thead>
+                <tbody id="feature-tbody">
+                  <!-- Populated dynamically by app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="importance-panel">
+            <h3>Top LightGBM Split Importances</h3>
+            <p class="panel-note">Measured during LightGBM model development (<code>pipeline_v3.py</code> split counts).</p>
+            <div id="importance-bars" class="importance-bars"></div>
+
+            <div class="quickstart-box">
+              <h4>Reproduce Pipeline v4</h4>
+              <pre><code>pip install -r requirements.txt
+python src/pipeline_v4.py --mode all</code></pre>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Built by <a href="https://github.com/husain-saifee" target="_blank" rel="noopener noreferrer">Husain Saifee</a> · MIT License</p>
+      <div class="footer-links">
+        <a href="https://github.com/husain-saifee/business-entity-resolution-amazon-ml-challenge-2026" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/husain-saifee/business-entity-resolution-amazon-ml-challenge-2026/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a>
+        <a href="https://github.com/husain-saifee/business-entity-resolution-amazon-ml-challenge-2026/blob/main/src/pipeline_v4.py" target="_blank" rel="noopener noreferrer">pipeline_v4.py</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
